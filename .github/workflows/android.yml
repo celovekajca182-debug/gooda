@@ -3,7 +3,7 @@ name: Build AEGIS Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, hardened-source ]
 
 permissions:
   contents: read
@@ -16,11 +16,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Reassemble source archive
+      - name: Reassemble and verify source archive
         shell: bash
         run: |
-          cat AEGIS-source.part-* > /tmp/aegis-source.tar.xz.b64
+          cat AEGIS-source.seg-* > /tmp/aegis-source.tar.xz.b64
           base64 --decode /tmp/aegis-source.tar.xz.b64 > /tmp/aegis-source.tar.xz
+          echo "fb47a1d51c4000a71215a5e9ef6590bbd4efce5c06a43f8591ee94af1e570685  /tmp/aegis-source.tar.xz" | sha256sum --check -
           tar -xJf /tmp/aegis-source.tar.xz
 
       - name: Set up Java 17
