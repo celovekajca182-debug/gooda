@@ -56,18 +56,45 @@ jobs:
           gradle --no-daemon :app:dependencyInsight --dependency com.google.guava:guava --configuration debugRuntimeClasspath | tee /tmp/aegis-guava.txt
           grep -q 'com.google.guava:guava:33.7.2-android' /tmp/aegis-guava.txt
 
-      - name: Build and lint debug APKs
+      - name: Build debug APKs
         working-directory: AEGIS-Browser
-        run: gradle --no-daemon clean assembleDebug lintDebug --stacktrace
+        run: gradle --no-daemon clean assembleDebug --stacktrace
+
+      - name: Run Android Lint
+        id: lint
+        continue-on-error: true
+        working-directory: AEGIS-Browser
+        run: gradle --no-daemon lintDebug --stacktrace
+
+      - name: Upload Android Lint report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aegis-browser-lint-report
+          path: |
+            AEGIS-Browser/app/build/reports/lint-results-debug.html
+            AEGIS-Browser/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Generate checksums
+        if: always()
         working-directory: AEGIS-Browser
-        run: sha256sum app/build/outputs/apk/debug/*.apk > app/build/outputs/apk/debug/SHA256SUMS.txt
+        run: |
+          test -d app/build/outputs/apk/debug
+          sha256sum app/build/outputs/apk/debug/*.apk > app/build/outputs/apk/debug/SHA256SUMS.txt
 
       - name: Upload debug APKs
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: aegis-browser-debug-apks
           path: AEGIS-Browser/app/build/outputs/apk/debug/*
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
+
+      - name: Fail if Android Lint reported errors
+        if: steps.lint.outcome == 'failure'
+        run: |
+          echo "Android Lint found errors. APKs are retained for analysis but are not a verified release."
+          exit 1
