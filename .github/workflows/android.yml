@@ -36,7 +36,7 @@ jobs:
           packages: ''
 
       - name: Install Android platform
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Static security checks
         working-directory: AEGIS-Browser
