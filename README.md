@@ -1,27 +1,17 @@
 # AEGIS Browser
 
-AEGIS is an Android browser built on Mozilla GeckoView, the Firefox web engine. The app implements its own native Android browser interface; GeckoView is the rendering engine, not a browser UI.
+AEGIS is an Android browser built on Mozilla GeckoView (the Firefox rendering engine) with a native Android browser interface. It is under active alpha development.
 
-## Browser features
+## Current direction
 
-- Native new-tab page instead of loading DuckDuckGo as the browser's home screen.
-- Regular tabs and separate private tabs.
-- Address/search bar, back/forward, reload, home, tab switcher and support for opening HTTP/HTTPS links from other apps.
-- Local bookmarks and browsing history.
-- Downloads to Android Downloads/AEGIS on Android 10+.
-- DuckDuckGo, Google, Bing and Startpage search choices.
-- Gecko Enhanced Tracking Protection STRICT, Safe Browsing defaults, HTTPS-only mode, strict DNS-over-HTTPS via Quad9, partitioned site storage, fingerprinting protection and site permissions denied by default.
+Version 0.4.0-alpha adds a native add-on manager on top of the tabbed browser: installed extension inventory, enable/disable, removal, Mozilla-signed XPI import from AMO URLs or local files, and explicit permission prompts for installs, updates and optional access requests. Extensions are blocked from private tabs by default. Camera, microphone, location and WebRTC remain restricted by default.
 
-## Source and build
+The browser also includes regular/private tabs, history, bookmarks, downloads, file upload, desktop site mode, text zoom, page search, print/PDF and GeckoView tracking protection. It is not yet a full Firefox/Chrome replacement.
 
-The Android Gradle project is stored as ordered Base64 text segments because the initial source upload path does not support binary files directly. The Actions workflow reconstructs the archive, verifies its SHA-256, runs static security checks, checks the selected Guava dependency, builds arm64-v8a and armeabi-v7a debug APKs, runs Android Lint and uploads the APK artifact.
+## Build and verification
 
-Open [GitHub Actions](https://github.com/celovekajca182-debug/gooda/actions), choose the latest successful **Build AEGIS Android APK** run and download `aegis-browser-debug-apks`. Most modern Android devices use the arm64-v8a APK.
+GitHub Actions reconstructs the source archive, verifies its checksum, runs static security checks, checks the pinned Guava dependency, builds arm64-v8a and armeabi-v7a debug APKs, runs Android Lint and uploads the APK artifact. Open the latest successful run in [GitHub Actions](https://github.com/celovekajca182-debug/gooda/actions) and download `aegis-browser-debug-apks`. These are debug builds, not production-release signed builds.
 
-The APKs are **debug builds**, not production-release signed builds. No signing key is stored in this repository.
+## Security scope
 
-## Limitations
-
-This remains an alpha browser, not a Firefox/Chrome replacement or independently audited security product. It does not include VPN/Tor, sync/account services, malware scanning for downloads, full uBlock/EasyList filtering, file-upload picker, or support for pop-up/new-window browsing. WebRTC and site permissions are intentionally disabled; this can break voice/video calls and some websites. Private-tab URLs are not written to local history, but files downloaded from a private tab remain in Android Downloads. Website compatibility, download handling and privacy behavior still require physical-device testing and network capture.
-
-See `AEGIS-Browser/README.md`, `SECURITY.md` and `THREAT_MODEL.md` in the reconstructed source tree for detailed controls and residual risks.
+This remains an alpha prototype. Static checks and compilation are not a penetration test. Physical-device compatibility, real-world web extension behavior, packet capture, TLS/DNS leak checks and independent security review remain outstanding. AEGIS does not include VPN/Tor or hide the public IP address. See `AEGIS-Browser/SECURITY.md` and `AEGIS-Browser/THREAT_MODEL.md` for the detailed risk register.
