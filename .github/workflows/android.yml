@@ -21,7 +21,7 @@ jobs:
         run: |
           cat AEGIS-source.seg-* > /tmp/aegis-source.tar.xz.b64
           base64 --decode /tmp/aegis-source.tar.xz.b64 > /tmp/aegis-source.tar.xz
-          echo "fb47a1d51c4000a71215a5e9ef6590bbd4efce5c06a43f8591ee94af1e570685  /tmp/aegis-source.tar.xz" | sha256sum --check -
+          echo "d6a6f2f60597d6e6242d113a6051c9a3900c5e62bd8e868618e16d6cda773b31  /tmp/aegis-source.tar.xz" | sha256sum --check -
           tar -xJf /tmp/aegis-source.tar.xz
 
       - name: Set up Java 17
@@ -36,7 +36,7 @@ jobs:
           packages: ''
 
       - name: Install Android platform
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
 
       - name: Static security checks
         working-directory: AEGIS-Browser
@@ -47,7 +47,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '9.3.1'
 
       - name: Verify patched Guava dependency
         working-directory: AEGIS-Browser
