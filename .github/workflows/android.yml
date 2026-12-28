@@ -24,6 +24,9 @@ jobs:
           echo "a9b969c8156fdd2af79c997462adce1e7e248a2c949642c98ebe1ebdc479253c  /tmp/aegis-source.tar.xz" | sha256sum --check -
           tar -xJf /tmp/aegis-source.tar.xz
 
+      - name: Apply source fixes
+        run: python3 tools/apply_browser_fixes.py
+
       - name: Package extracted source for review
         run: zip -qr /tmp/aegis-browser-source.zip AEGIS-Browser
 
