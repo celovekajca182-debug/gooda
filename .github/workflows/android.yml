@@ -21,7 +21,7 @@ jobs:
         run: |
           cat AEGIS-source.seg-* > /tmp/aegis-source.tar.xz.b64
           base64 --decode /tmp/aegis-source.tar.xz.b64 > /tmp/aegis-source.tar.xz
-          echo "ded492395124c9ccb0031edb16899d29b19354a0d0a4140e866091aa3aa91fac  /tmp/aegis-source.tar.xz" | sha256sum --check -
+          echo "00a4e8ca9e9cf1e1eea5736853207e6826b1c34a498ae92cbc6c87a6a7e98e11  /tmp/aegis-source.tar.xz" | sha256sum --check -
           tar -xJf /tmp/aegis-source.tar.xz
 
       - name: Package extracted source for review
