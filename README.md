@@ -1,29 +1,27 @@
 # AEGIS Browser
 
-Privacy-first Android browser prototype. No AI features, no account system, no analytics backend.
+AEGIS is an Android browser built on Mozilla GeckoView, the Firefox web engine. The app implements its own native Android browser interface; GeckoView is the rendering engine, not a browser UI.
 
-## Source
+## Browser features
 
-The source archive is committed as ordered Base64 text segments because the GitHub file writer used for this initial upload does not support binary blobs directly. After cloning the repository, reconstruct and extract it:
+- Native new-tab page instead of loading DuckDuckGo as the browser's home screen.
+- Regular tabs and separate private tabs.
+- Address/search bar, back/forward, reload, home, tab switcher and support for opening HTTP/HTTPS links from other apps.
+- Local bookmarks and browsing history.
+- Downloads to Android Downloads/AEGIS on Android 10+.
+- DuckDuckGo, Google, Bing and Startpage search choices.
+- Gecko Enhanced Tracking Protection STRICT, Safe Browsing defaults, HTTPS-only mode, strict DNS-over-HTTPS via Quad9, partitioned site storage, fingerprinting protection and site permissions denied by default.
 
-```bash
-cat AEGIS-source.seg-* > /tmp/aegis-source.tar.xz.b64
-base64 --decode /tmp/aegis-source.tar.xz.b64 > /tmp/aegis-source.tar.xz
-tar -xJf /tmp/aegis-source.tar.xz
-```
+## Source and build
 
-This produces the `AEGIS-Browser/` Gradle project. The exact archive SHA-256 is checked by CI before extraction.
+The Android Gradle project is stored as ordered Base64 text segments because the initial source upload path does not support binary files directly. The Actions workflow reconstructs the archive, verifies its SHA-256, runs static security checks, checks the selected Guava dependency, builds arm64-v8a and armeabi-v7a debug APKs, runs Android Lint and uploads the APK artifact.
 
-## Build and APKs
+Open [GitHub Actions](https://github.com/celovekajca182-debug/gooda/actions), choose the latest successful **Build AEGIS Android APK** run and download `aegis-browser-debug-apks`. Most modern Android devices use the arm64-v8a APK.
 
-Latest successful build: [GitHub Actions run #33](https://github.com/celovekajca182-debug/gooda/actions/runs/52262447467).
+The APKs are **debug builds**, not production-release signed builds. No signing key is stored in this repository.
 
-Open the run and download the `aegis-browser-debug-apks` artifact for ARM64 and ARMv7. Download `aegis-browser-lint-report` for the static-analysis report.
+## Limitations
 
-The APKs are **debug builds** for testing, not production-release signed builds. No release signing key is stored in this repository.
+This remains an alpha browser, not a Firefox/Chrome replacement or independently audited security product. It does not include VPN/Tor, sync/account services, malware scanning for downloads, full uBlock/EasyList filtering, file-upload picker, or support for pop-up/new-window browsing. WebRTC and site permissions are intentionally disabled; this can break voice/video calls and some websites. Private-tab URLs are not written to local history, but files downloaded from a private tab remain in Android Downloads. Website compatibility, download handling and privacy behavior still require physical-device testing and network capture.
 
-## Security scope
-
-This is an alpha prototype, not an independently audited security product. It applies GeckoView privacy controls and a restrictive navigation/permissions policy. It does not provide VPN/Tor anonymity, and browser protections cannot hide the user's public IP from websites. DNS-over-HTTPS is not a VPN.
-
-See `SECURITY.md` and `THREAT_MODEL.md` in the extracted source tree before use. Do not rely on this alpha for high-risk activity.
+See `AEGIS-Browser/README.md`, `SECURITY.md` and `THREAT_MODEL.md` in the reconstructed source tree for detailed controls and residual risks.
