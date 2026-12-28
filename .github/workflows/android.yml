@@ -24,6 +24,16 @@ jobs:
           echo "ded492395124c9ccb0031edb16899d29b19354a0d0a4140e866091aa3aa91fac  /tmp/aegis-source.tar.xz" | sha256sum --check -
           tar -xJf /tmp/aegis-source.tar.xz
 
+      - name: Package extracted source for review
+        run: zip -qr /tmp/aegis-browser-source.zip AEGIS-Browser
+
+      - name: Upload source bundle for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aegis-browser-source-review
+          path: /tmp/aegis-browser-source.zip
+          retention-days: 1
+
       - name: Set up Java 17
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
