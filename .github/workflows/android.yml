@@ -1,0 +1,70 @@
+name: Build AEGIS Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Reassemble source archive
+        shell: bash
+        run: |
+          cat AEGIS-source.part-* > /tmp/aegis-source.tar.xz.b64
+          base64 --decode /tmp/aegis-source.tar.xz.b64 > /tmp/aegis-source.tar.xz
+          tar -xJf /tmp/aegis-source.tar.xz
+
+      - name: Set up Java 17
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Static security checks
+        working-directory: AEGIS-Browser
+        run: |
+          python scripts/security_sanity.py
+          node --check app/src/main/assets/aegis-blocker/background.js
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Verify patched Guava dependency
+        working-directory: AEGIS-Browser
+        shell: bash
+        run: |
+          gradle --no-daemon :app:dependencyInsight --dependency com.google.guava:guava --configuration debugRuntimeClasspath | tee /tmp/aegis-guava.txt
+          grep -q 'com.google.guava:guava:33.7.2-android' /tmp/aegis-guava.txt
+
+      - name: Build and lint debug APKs
+        working-directory: AEGIS-Browser
+        run: gradle --no-daemon clean assembleDebug lintDebug --stacktrace
+
+      - name: Generate checksums
+        working-directory: AEGIS-Browser
+        run: sha256sum app/build/outputs/apk/debug/*.apk > app/build/outputs/apk/debug/SHA256SUMS.txt
+
+      - name: Upload debug APKs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aegis-browser-debug-apks
+          path: AEGIS-Browser/app/build/outputs/apk/debug/*
+          if-no-files-found: error
+          retention-days: 14
